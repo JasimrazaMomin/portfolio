@@ -1,0 +1,56 @@
+---
+import ContactLinks from '../components/ContactLinks.astro';
+import { description as siteDescription, withBase } from '../lib/site';
+import '../styles/site.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  current?: 'home' | 'research' | 'about';
+}
+
+const { title, description = siteDescription, image, imageAlt, current } = Astro.props;
+const pageTitle = title ? `${title} | Jasimraza` : 'Jasimraza | Portfolio';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(withBase(image), Astro.site)} />}
+    {imageAlt && <meta property="og:image:alt" content={imageAlt} />}
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="wordmark" href={withBase('/')} aria-label="Jaz, home">Jaz.</a>
+      <nav aria-label="Main navigation">
+        <a href={withBase('/')} aria-current={current === 'home' ? 'page' : undefined}>Home</a>
+        <a href={withBase('/research/')} aria-current={current === 'research' ? 'page' : undefined}>Research</a>
+        <a href={withBase('/about/')} aria-current={current === 'about' ? 'page' : undefined}>About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+    <main id="main" class="container" tabindex="-1">
+      <slot />
+    </main>
+    <footer id="contact" class="site-footer container">
+      <div>
+        <h2>Get in touch</h2>
+        <p>I’m happy to talk about projects, research, or engineering roles.</p>
+      </div>
+      <ContactLinks />
+    </footer>
+  </body>
+</html>

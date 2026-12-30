@@ -1,0 +1,14 @@
+---
+import { emailLink, github, linkedin } from '../lib/site';
+
+interface Props {
+  variant?: 'buttons' | 'inline';
+}
+
+const { variant = 'inline' } = Astro.props;
+---
+<ul class:list={['contact-links', variant]} aria-label="Contact and profiles">
+  <li><a class:list={[variant === 'buttons' && 'primary']} href={github}>GitHub</a></li>
+  <li><a class:list={[variant === 'buttons' && 'linkedin-button']} href={linkedin}>LinkedIn</a></li>
+  {emailLink && <li><a href={emailLink}>Email</a></li>}
+</ul>

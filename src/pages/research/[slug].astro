@@ -1,0 +1,32 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getProjects, withBase } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects
+    .filter(({ data }) => data.category === 'research')
+    .map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { title, summary, status, cover } = project.data;
+const heading = `${title} research overview`;
+---
+<SiteLayout title={heading} description={summary} image={cover.path} imageAlt={cover.alt}>
+  <article class="detail">
+    <a class="text-link back-link" href={withBase('/research/')}><span aria-hidden="true">←</span><span class="link-label">Research</span></a>
+    <header class="detail-header">
+      <span class="project-status" data-status={status}>{status}</span>
+      <h1>{heading}</h1>
+      <p class="page-lede">{summary}</p>
+    </header>
+    <div class="prose"><Content /></div>
+  </article>
+</SiteLayout>

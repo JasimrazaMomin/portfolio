@@ -1,0 +1,42 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { getProjects, researchOverviewPath, withBase } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const { category, cover, demo, links, role, status, summary, title } = project.data;
+---
+<SiteLayout title={title} description={summary} image={cover.path} imageAlt={cover.alt}>
+  <article class="detail">
+    <a class="text-link back-link" href={withBase('/#work')}><span aria-hidden="true">←</span><span class="link-label">Projects &amp; research</span></a>
+    <header class="detail-header">
+      <span class="project-status" data-status={status}>{status}</span>
+      <h1>{title}</h1>
+      <p class="page-lede">{summary}</p>
+      <p class="detail-role">{role}</p>
+      {(links.length > 0 || demo) && (
+        <ul class="project-links">
+          {links.map(({ href, label }) => <li><a href={href}><span class="link-label">{label}</span><span aria-hidden="true">↗</span></a></li>)}
+          {demo && <li><a href={withBase(demo.path)}><span class="link-label">{demo.label}</span><span aria-hidden="true">→</span></a></li>}
+        </ul>
+      )}
+    </header>
+    <figure class="detail-figure">
+      <img class="project-cover" src={withBase(cover.path)} alt={cover.alt} width="1200" height="675" decoding="async" />
+      <figcaption>{cover.caption}</figcaption>
+    </figure>
+    <div class="prose"><Content /></div>
+    {category === 'systems' && <a class="text-link detail-related" href={withBase('/experiments/')}><span class="link-label">Experiments</span><span aria-hidden="true">→</span></a>}
+    {category === 'research' && <a class="text-link detail-related" href={researchOverviewPath(project.id)}><span class="link-label">Research overview</span><span aria-hidden="true">→</span></a>}
+  </article>
+</SiteLayout>

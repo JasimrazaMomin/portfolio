@@ -1,70 +1,37 @@
-# Getting Started with Create React App
+# Jaz’s portfolio
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A static Astro and TypeScript portfolio for project case studies, research, and browser experiments.
 
-## Available Scripts
+## Local preview
 
-In the project directory, you can run:
+Install with `npm ci` and start the development server with `npm run dev`. The default path is `/portfolio/`. Set `PORTFOLIO_BASE=/` to preview at the root.
 
-### `npm start`
+```sh
+npm run check
+npm run build
+PORTFOLIO_BASE=/ npm run build
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+The approved email and social links are configured in `src/lib/site.ts`. Set `PUBLIC_CONTACT_EMAIL` before starting or building the site to override the email. The address is rendered into public HTML.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Add a project
 
-### `npm test`
+Add a Markdown file to `src/content/projects/` and an approved 16:9 cover to `public/images/`. The filename becomes the project slug. The collection schema defines the title, summary, role, status, category, sort order, cover with alt text and caption, and optional external links and demo. The same record generates the portfolio card and detail page. Research entries also appear on the Research page and can include a longer `researchFocus` summary. Set `draft: true` to omit a project from the site.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Cone & Quill’s cover uses the released screenshots from its [App Store listing](https://apps.apple.com/ca/app/cone-quill/id6830984011). The other covers are conceptual illustrations with visible captions on the project pages.
 
-### `npm run build`
+## Add an experiment
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Place the demo at `src/pages/experiments/<slug>.astro` and register the route in its project’s `demo` field once it works. Keep interactive scripts scoped to the demo. Use a worker for expensive browser computation and support bounded input, an empty state, and a readable result without the chart. The accelerator demo requires fixtures checked against the Python reference. ReproPack’s demo uses fictional records.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Publishing and rollback
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`npm run build` writes the static site for `/portfolio/` to `dist/`. The release plan uses the existing `gh-pages` branch at its root. The build includes `.nojekyll` so Pages serves the generated files under `_astro/`.
 
-### `npm run eject`
+A source-only push to `portfolio-v2` is separate from publishing. Confirm the publishing branch and folder in GitHub Pages before release. Once publication is approved, build from the approved source commit, verify the built links and assets, and record the current `gh-pages` commit. Publish the contents of `dist/` as a new commit on `gh-pages` and verify the Pages deployment and live routes.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+To roll back, restore the last known good published tree in a new commit on top of `gh-pages`. Once that rollback deployment succeeds, verify that the live homepage and its assets match the saved version.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Future writing
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Reserve `/writing/` for a list and `/writing/<slug>/` for posts. A separate Markdown collection can carry a title, publication date, summary, and optional project link. Topics include build notes, technical explainers, and research updates. Add the navigation entry when the first post is ready.

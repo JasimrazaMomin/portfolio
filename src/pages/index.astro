@@ -1,0 +1,52 @@
+---
+import ContactLinks from '../components/ContactLinks.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { getProjects, withBase } from '../lib/site';
+
+const projects = await getProjects();
+---
+<SiteLayout current="home" image={projects[0]?.data.cover.path} imageAlt={projects[0]?.data.cover.alt}>
+  <section class="intro" aria-labelledby="intro-heading">
+    <h1 id="intro-heading" aria-label="Hey, I’m Jaz.">
+      Hey, I’m <span class="intro-name"><button type="button" aria-label="Jaz, full name Jasimraza Momin" aria-pressed="false" data-name-reveal><span aria-hidden="true">Ja</span><span class="name-tail" aria-hidden="true"><span class="name-short">z</span><span class="name-full">simraza Momin</span></span></button>.</span>
+    </h1>
+    <p class="intro-copy">I build software and like figuring out how things work.<br class="wide-break" /> Sometimes a little too deeply.</p>
+    <p class="intro-context">Computer Science at McMaster ’27 <span aria-hidden="true">·</span> <span>Previously at CentralSquare</span></p>
+    <ContactLinks variant="buttons" />
+  </section>
+  <section id="work" aria-labelledby="work-heading" class="work">
+    <h2 id="work-heading">Projects &amp; research</h2>
+    <div class="project-grid">
+      {projects.map((project) => <ProjectCard project={project} />)}
+    </div>
+    <div class="experiments-invite">
+      <p>Want to see how a project works? I’m building small browser demos you’ll be able to try yourself.</p>
+      <a class="text-link" href={withBase('/experiments/')}>
+        <span class="link-label">Explore the experiments</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</SiteLayout>
+<script>
+  const reveal = document.querySelector<HTMLButtonElement>('[data-name-reveal]');
+  const canHover = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 42rem)');
+
+  if (reveal) {
+    const resize = new ResizeObserver((entries) => {
+      for (const { target, contentRect } of entries) {
+        const size = target.classList.contains('name-short') ? '--short-tail-size' : '--full-tail-size';
+        reveal.style.setProperty(size, `${contentRect.width}px`);
+      }
+    });
+    for (const part of reveal.querySelectorAll('.name-tail > span')) resize.observe(part);
+  }
+
+  reveal?.addEventListener('click', (event) => {
+    if (canHover.matches && event.detail > 0) return;
+    const isExpanded = reveal.getAttribute('aria-pressed') === 'true';
+    reveal.setAttribute('aria-pressed', String(!isExpanded));
+  });
+  reveal?.addEventListener('blur', () => reveal.setAttribute('aria-pressed', 'false'));
+</script>

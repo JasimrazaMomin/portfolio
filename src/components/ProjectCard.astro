@@ -1,0 +1,66 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '../lib/site';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { cover, demo, status, summary, title } = project.data;
+const projectPath = withBase(`/projects/${project.id}/`);
+---
+<article class="project-card" data-project-card>
+  <div class="project-card-surface">
+    <a href={projectPath} class="project-card-link" aria-label={`View project: ${title}`}>
+      <div class="project-cover-frame" data-tilt-frame>
+        <img class="project-cover" src={withBase(cover.path)} alt="" width="1200" height="675" decoding="async" loading={project.data.order > 2 ? 'lazy' : 'eager'} />
+      </div>
+      <div class="project-card-text">
+        <div class="project-title-row">
+          <h3>{title}</h3>
+          <span class="project-arrow" aria-hidden="true">↗</span>
+        </div>
+        <p>{summary}</p>
+        <span class="project-status" data-status={status}>{status}</span>
+      </div>
+    </a>
+    {demo && <a class="card-demo" href={withBase(demo.path)}>{demo.label}</a>}
+  </div>
+</article>
+<script>
+  const canTilt = window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  for (const cover of document.querySelectorAll<HTMLElement>('[data-tilt-frame]')) {
+    let frame = 0;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      cover.removeAttribute('data-tilting');
+      for (const property of ['--tilt-x', '--tilt-y', '--shadow-x', '--shadow-y']) {
+        cover.style.removeProperty(property);
+      }
+    };
+
+    cover.addEventListener('pointermove', (event) => {
+      if (!canTilt.matches || event.pointerType === 'touch') return;
+      const { clientX, clientY } = event;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const bounds = cover.getBoundingClientRect();
+        const position = (offset: number, size: number) => Math.max(-1, Math.min(1, (offset / size) * 2 - 1));
+        const x = position(clientX - bounds.left, bounds.width);
+        const y = position(clientY - bounds.top, bounds.height);
+
+        cover.setAttribute('data-tilting', '');
+        cover.style.setProperty('--tilt-x', `${-y * 14}deg`);
+        cover.style.setProperty('--tilt-y', `${x * 14}deg`);
+        cover.style.setProperty('--shadow-x', `${-x * 12}px`);
+        cover.style.setProperty('--shadow-y', `${14 - y * 8}px`);
+      });
+    });
+    cover.addEventListener('pointerleave', reset);
+    cover.addEventListener('pointercancel', reset);
+    canTilt.addEventListener('change', reset);
+  }
+</script>
