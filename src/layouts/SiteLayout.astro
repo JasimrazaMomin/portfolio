@@ -56,5 +56,80 @@ const socialAlt = imageAlt ?? 'Jasimraza Momin’s portfolio, with the wordmark 
       </div>
       <ContactLinks />
     </footer>
+
+    <script>
+      const footer = document.getElementById('contact');
+      const contactLinks = document.querySelectorAll<HTMLAnchorElement>(
+        'a[href="#contact"]'
+      );
+
+      let highlightTimer: ReturnType<typeof setTimeout>;
+
+      if (footer) {
+        for (const link of contactLinks) {
+          link.addEventListener('click', (event) => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+
+            const bounds = footer.getBoundingClientRect();
+            const fullyVisible =
+              bounds.top >= 0 &&
+              bounds.bottom <= window.innerHeight + 1;
+
+            const reducedMotion = window.matchMedia(
+              '(prefers-reduced-motion: reduce)'
+            ).matches;
+
+            if (!fullyVisible) {
+              footer.scrollIntoView({
+                behavior: reducedMotion ? 'instant' : 'smooth',
+                block: 'end'
+              });
+            }
+
+            clearTimeout(highlightTimer);
+            footer.classList.remove('contact-highlight');
+            const email = footer.querySelector<HTMLAnchorElement>(
+              'a[href^="mailto:"]'
+            );
+
+            if (email) {
+              const footerRect = footer.getBoundingClientRect();
+              const emailRect = email.getBoundingClientRect();
+              const viewportWidth = window.innerWidth;
+              const leftEdge =
+                footerRect.left + footerRect.width / 2 - viewportWidth / 2;
+
+              footer.style.setProperty(
+                '--contact-left',
+                `${Math.max(0, emailRect.left - leftEdge - 8)}px`
+              );
+
+              footer.style.setProperty(
+                '--contact-right',
+                `${Math.max(0, leftEdge + viewportWidth - emailRect.right - 8)}px`
+              );
+
+              footer.style.setProperty(
+                '--contact-top',
+                `${Math.max(0, emailRect.top - footerRect.top - 5)}px`
+              );
+
+              footer.style.setProperty(
+                '--contact-bottom',
+                `${Math.max(0, footerRect.bottom - emailRect.bottom - 5)}px`
+              );
+            }
+
+            void footer.offsetWidth;
+            footer.classList.add('contact-highlight');
+
+            highlightTimer = setTimeout(() => {
+              footer.classList.remove('contact-highlight');
+            }, 8000);
+          });
+        }
+      }
+    </script>
   </body>
 </html>

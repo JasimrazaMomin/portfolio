@@ -453,3 +453,66 @@ h1 {
 @media (max-width: 22rem) {
   .intro h1 { font-size: 2.1rem; }
 }
+
+/* Contact navigation feedback */
+
+#contact {
+  position: relative;
+  isolation: isolate;
+}
+
+#contact::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  top: 1px;
+  left: 50%;
+  right: auto;
+  width: 100vw;
+  transform: translateX(-50%);
+  clip-path: inset(0);
+  background-color: rgb(59, 130, 246);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+#contact.contact-highlight::before {
+  animation:
+    contact-glow 5s linear both,
+    contact-contract 5s both;
+}
+
+@keyframes contact-glow {
+  0%, 15% { opacity: .50; }
+  25%     { opacity: .30; }
+  35%     { opacity: .18; }
+  50%     { opacity: .10; }
+  70%     { opacity: .05; }
+  85%     { opacity: .02; }
+  100%    { opacity: 0; }
+}
+
+
+@keyframes contact-contract {
+  0%, 25% {
+    clip-path: inset(0 round 0px);
+    animation-timing-function: cubic-bezier(.42, 0, .58, 1);
+  }
+
+  60%, 100% {
+    clip-path: inset(
+      var(--contact-top, 0px)
+      var(--contact-right, 0px)
+      var(--contact-bottom, 0px)
+      var(--contact-left, 0px) round 8px
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #contact.contact-highlight::before {
+    animation: none;
+    opacity: .13;
+  }
+}

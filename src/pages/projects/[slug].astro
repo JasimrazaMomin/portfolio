@@ -13,6 +13,11 @@ interface Props {
 }
 
 const { project } = Astro.props;
+const externalLinks = new Set([
+  'https://apps.apple.com/ca/app/cone-quill/id6830984011',
+  'https://jasimrazamomin.github.io/cone-and-quill-website/',
+]);
+
 const { Content } = await render(project);
 const { category, cover, demo, experiment, links, role, status, summary, title } = project.data;
 const overview = category === 'research' && await getEntry('research', project.id);
@@ -27,7 +32,9 @@ const overview = category === 'research' && await getEntry('research', project.i
       <p class="detail-role">{role}</p>
       {(links.length > 0 || demo) && (
         <ul class="project-links">
-          {links.map(({ href, label }) => <li><a href={href}><span class="link-label">{label}</span><span aria-hidden="true">↗</span></a></li>)}
+          {links.map(({ href, label }) => <li><a href={href}
+  target={externalLinks.has(href) ? '_blank' : undefined}
+  rel={externalLinks.has(href) ? 'noopener noreferrer' : undefined}><span class="link-label">{label}</span><span aria-hidden="true">↗</span></a></li>)}
           {demo && <li><a href={withBase(demo.path)}><span class="link-label">{demo.label}</span><span aria-hidden="true">→</span></a></li>}
         </ul>
       )}
