@@ -4,33 +4,41 @@ A static Astro and TypeScript portfolio for project case studies, research, and 
 
 ## Local preview
 
-Install with `npm ci` and start the development server with `npm run dev`. The default path is `/portfolio/`. Set `PORTFOLIO_BASE=/` to preview at the root.
+Install with `npm ci` and start the development server with `npm run dev`. The default build targets `https://jasimraza.com/`.
 
 ```sh
 npm run check
 npm run build
-PORTFOLIO_BASE=/ npm run build
+npm run validate
+
+export PORTFOLIO_SITE=https://jasimrazamomin.github.io
+export PORTFOLIO_BASE=/portfolio
+npm run build -- --outDir ../portfolio-legacy-dist
+npm run validate -- ../portfolio-legacy-dist
+unset PORTFOLIO_SITE PORTFOLIO_BASE
 ```
+
+The validator checks each generated page, its local links, images, anchors, favicon, canonical address, and social preview metadata. It lists external destinations for a separate availability check.
 
 The approved email and social links are configured in `src/lib/site.ts`. Set `PUBLIC_CONTACT_EMAIL` before starting or building the site to override the email. The address is rendered into public HTML.
 
 ## Add a project
 
-Add a Markdown file to `src/content/projects/` and an approved 16:9 cover to `public/images/`. The filename becomes the project slug. The collection schema defines the title, summary, role, status, category, sort order, cover with alt text and caption, and optional external links and demo. The same record generates the portfolio card and detail page. Research entries also appear on the Research page and can include a longer `researchFocus` summary. Set `draft: true` to omit a project from the site.
+Add a Markdown file to `src/content/projects/` and an approved 16:9 cover to `public/images/`. The filename becomes the project slug. The same record generates the portfolio card and detail page. A research project with a matching file under `src/content/research/` appears on the Research page with its own overview route. It can include a longer `researchFocus` summary. Set `draft: true` to omit a project from the site.
 
 Cone & Quill’s cover uses the released screenshots from its [App Store listing](https://apps.apple.com/ca/app/cone-quill/id6830984011). The other covers are conceptual illustrations with visible captions on the project pages.
 
 ## Add an experiment
 
-Place the demo at `src/pages/experiments/<slug>.astro` and register the route in its project’s `demo` field once it works. Keep interactive scripts scoped to the demo. Use a worker for expensive browser computation and support bounded input, an empty state, and a readable result without the chart. The accelerator demo requires fixtures checked against the Python reference. ReproPack’s demo uses fictional records.
+Set a project’s `experiment` field to describe a planned demo. Place the demo at `src/pages/experiments/<slug>.astro` and register the route in its project’s `demo` field once it works. Keep interactive scripts scoped to the demo. Use a worker for expensive browser computation and support bounded input, an empty state, and a readable result without the chart. The accelerator demo requires fixtures checked against the Python reference. ReproPack’s demo uses fictional records.
 
 ## Publishing and rollback
 
-`npm run build` writes the static site for `/portfolio/` to `dist/`. The release plan uses the existing `gh-pages` branch at its root. The build includes `.nojekyll` so Pages serves the generated files under `_astro/`.
+`npm run build` writes the static site for `https://jasimraza.com/` to `dist/`, including `CNAME` and `.nojekyll`. Uploading this artifact to the publishing branch is part of the domain cutover. The alternate `/portfolio/` build uses the GitHub Pages URL and omits `CNAME`.
 
-A source-only push to `portfolio-v2` is separate from publishing. Confirm the publishing branch and folder in GitHub Pages before release. Once publication is approved, build from the approved source commit, verify the built links and assets, and record the current `gh-pages` commit. Publish the contents of `dist/` as a new commit on `gh-pages` and verify the Pages deployment and live routes.
+A source-only push to `portfolio-v2` is separate from publishing. Confirm the publishing branch and folder in GitHub Pages, verify the domain at the GitHub account level, and record the current `gh-pages` commit, Pages settings, and DNS records before the cutover. Coordinate the custom-domain setting, approved artifact, and DNS update. After Pages issues the certificate, verify HTTPS, the apex and www hosts, the redirect from the old URL, and direct visits to project pages.
 
-To roll back, restore the last known good published tree in a new commit on top of `gh-pages`. Once that rollback deployment succeeds, verify that the live homepage and its assets match the saved version.
+To roll back to an older custom-domain build, restore its full published tree, including `CNAME` and `.nojekyll`, in a new commit on top of `gh-pages`. To roll back to the pre-cutover GitHub Pages build, restore its tree and revert the custom-domain binding and changed DNS records together. The pre-cutover build expects `/portfolio/`. Verify the restored homepage and assets at the corresponding URL.
 
 ## Future writing
 

@@ -1,21 +1,20 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { getProjects, withBase } from '../../lib/site';
+import { getResearchProjects, withBase } from '../../lib/site';
 
 export async function getStaticPaths() {
-  const projects = await getProjects();
-  return projects
-    .filter(({ data }) => data.category === 'research')
-    .map((project) => ({ params: { slug: project.id }, props: { project } }));
+  return (await getResearchProjects())
+    .map(({ project, overview }) => ({ params: { slug: project.id }, props: { project, overview } }));
 }
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  overview: CollectionEntry<'research'>;
 }
 
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { project, overview } = Astro.props;
+const { Content } = await render(overview);
 const { title, summary, status, cover } = project.data;
 const heading = `${title} research overview`;
 ---

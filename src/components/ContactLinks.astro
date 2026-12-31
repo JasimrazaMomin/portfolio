@@ -1,5 +1,5 @@
 ---
-import { emailLink, github, linkedin } from '../lib/site';
+import { contactEmail, github, linkedin } from '../lib/site';
 
 interface Props {
   variant?: 'buttons' | 'inline';
@@ -10,5 +10,40 @@ const { variant = 'inline' } = Astro.props;
 <ul class:list={['contact-links', variant]} aria-label="Contact and profiles">
   <li><a class:list={[variant === 'buttons' && 'primary']} href={github}>GitHub</a></li>
   <li><a class:list={[variant === 'buttons' && 'linkedin-button']} href={linkedin}>LinkedIn</a></li>
-  {emailLink && <li><a href={emailLink}>Email</a></li>}
+  {contactEmail && (
+    <li class:list={[variant === 'inline' && 'email-contact']}>
+      <a href={`mailto:${contactEmail}`}>{variant === 'buttons' ? 'Email' : contactEmail}</a>
+      {variant === 'inline' && (
+        <>
+          <button type="button" class="copy-email" data-copy-email={contactEmail} hidden>Copy email</button>
+          <span class="email-status" role="status"></span>
+        </>
+      )}
+    </li>
+  )}
 </ul>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy-email]')) {
+    const email = button.dataset.copyEmail;
+    const status = button.parentElement?.querySelector('[role="status"]');
+    if (!email || !status || !navigator.clipboard?.writeText) continue;
+    let resetTimer: ReturnType<typeof setTimeout>;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      clearTimeout(resetTimer);
+      status.textContent = '';
+      try {
+        await navigator.clipboard.writeText(email);
+        button.textContent = 'Copied';
+        status.textContent = 'Email address copied.';
+      } catch {
+        button.textContent = 'Copy email';
+        status.textContent = 'Couldn’t copy. You can select the address instead.';
+      }
+      resetTimer = setTimeout(() => {
+        button.textContent = 'Copy email';
+        status.textContent = '';
+      }, 2500);
+    });
+  }
+</script>

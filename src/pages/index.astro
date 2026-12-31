@@ -6,7 +6,7 @@ import { getProjects, withBase } from '../lib/site';
 
 const projects = await getProjects();
 ---
-<SiteLayout current="home" image={projects[0]?.data.cover.path} imageAlt={projects[0]?.data.cover.alt}>
+<SiteLayout current="home">
   <section class="intro" aria-labelledby="intro-heading">
     <h1 id="intro-heading" aria-label="Hey, I’m Jaz.">
       Hey, I’m <span class="intro-name"><button type="button" aria-label="Jaz, full name Jasimraza Momin" aria-pressed="false" data-name-reveal><span aria-hidden="true">Ja</span><span class="name-tail" aria-hidden="true"><span class="name-short">z</span><span class="name-full">simraza Momin</span></span></button>.</span>

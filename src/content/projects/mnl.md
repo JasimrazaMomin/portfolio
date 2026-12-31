@@ -14,8 +14,8 @@ cover:
 
 ## The question
 
-What happens when a neural network can change which units connect as it learns? MNL, short for Multi-Neuron Learner, is my working name for this line of independent research.
+Most neural networks update the strengths of their connections during training. MNL, short for Multi-Neuron Learner, is my independent research project about what might happen if the network could also change which connections it uses.
 
-## What I’m exploring
+## Why I’m exploring it
 
-I’m interested in how changes in connectivity relate to specialization and how different learning signals interact. This overview covers the research question. The underlying work is in progress.
+I want to understand whether a network can organize parts of itself around different kinds of work as it learns. The research overview goes into the questions I’m using to explore that idea.

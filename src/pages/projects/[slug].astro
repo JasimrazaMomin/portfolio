@@ -1,5 +1,5 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
+import { getEntry, render, type CollectionEntry } from 'astro:content';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { getProjects, researchOverviewPath, withBase } from '../../lib/site';
 
@@ -14,7 +14,8 @@ interface Props {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const { category, cover, demo, links, role, status, summary, title } = project.data;
+const { category, cover, demo, experiment, links, role, status, summary, title } = project.data;
+const overview = category === 'research' && await getEntry('research', project.id);
 ---
 <SiteLayout title={title} description={summary} image={cover.path} imageAlt={cover.alt}>
   <article class="detail">
@@ -36,7 +37,7 @@ const { category, cover, demo, links, role, status, summary, title } = project.d
       <figcaption>{cover.caption}</figcaption>
     </figure>
     <div class="prose"><Content /></div>
-    {category === 'systems' && <a class="text-link detail-related" href={withBase('/experiments/')}><span class="link-label">Experiments</span><span aria-hidden="true">→</span></a>}
-    {category === 'research' && <a class="text-link detail-related" href={researchOverviewPath(project.id)}><span class="link-label">Research overview</span><span aria-hidden="true">→</span></a>}
+    {(experiment || demo) && <a class="text-link detail-related" href={withBase('/experiments/')}><span class="link-label">Experiments</span><span aria-hidden="true">→</span></a>}
+    {overview && <a class="text-link detail-related" href={researchOverviewPath(project.id)}><span class="link-label">Research overview</span><span aria-hidden="true">→</span></a>}
   </article>
 </SiteLayout>

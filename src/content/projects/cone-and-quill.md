@@ -22,7 +22,9 @@ I wanted one place to break down a big task, see what I was working on, and star
 
 ## What I built
 
-Cone & Quill combines nested tasks and a focus timer in an iPhone app. A task can hold smaller steps, so I can plan the work and then focus on the piece in front of me.
+I built Cone & Quill as a native iPhone app with SwiftUI and SwiftData. Tasks and subtasks are stored on the device, so opening the app and working through a list doesn’t require an app account or connection.
+
+A task can hold smaller steps, and a focus timer sits alongside the list. Live Activities let me keep the current task visible on the Lock Screen and check it off from there.
 
 ## See it in use
 

@@ -1,14 +1,14 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import { getProjects, researchOverviewPath, withBase } from '../lib/site';
+import { getResearchProjects, researchOverviewPath, withBase } from '../lib/site';
 
-const research = (await getProjects()).filter(({ data }) => data.category === 'research');
+const research = await getResearchProjects();
 ---
 <SiteLayout title="Research" current="research" description="Independent research on adaptive neural networks by Jasimraza Momin.">
   <section class="interior research">
     <h1>Research</h1>
     <p class="page-lede">I’m curious about what happens when neural networks can change how they’re connected as they learn.</p>
-    {research.map(({ id, data }) => (
+    {research.map(({ project: { id, data } }) => (
       <article class="research-entry" id={id}>
         <div class="research-entry-copy">
           <span class="project-status" data-status={data.status}>{data.status}</span>

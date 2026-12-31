@@ -201,6 +201,30 @@ h1 {
 .contact-links .linkedin-button:hover { background: #d8eaff; }
 .contact-links.inline { gap: .35rem 1.25rem; }
 
+.email-contact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 .65rem;
+}
+
+.copy-email {
+  min-height: 2.25rem;
+  min-width: 5.25rem;
+  padding-inline: .65rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: #fff;
+  color: var(--muted);
+  font: inherit;
+  font-size: .81rem;
+  cursor: pointer;
+}
+
+.copy-email:hover { background: var(--soft); }
+.email-status { flex-basis: 100%; color: var(--muted); font-size: .82rem; }
+.email-status:empty { display: none; }
+
 .work h2, .prose h2 {
   font-size: clamp(1.5rem, 2.8vw, 1.9rem);
   letter-spacing: -.04em;

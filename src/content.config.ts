@@ -13,6 +13,7 @@ const projects = defineCollection({
     order: z.number().int().nonnegative(),
     role: z.string(),
     researchFocus: z.string().optional(),
+    experiment: z.string().optional(),
     cover: z.object({
       path: z.string().startsWith('/images/'),
       alt: z.string(),
@@ -23,4 +24,8 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+const research = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/research' }),
+});
+
+export const collections = { projects, research };

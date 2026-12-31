@@ -2,18 +2,19 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { getProjects, withBase } from '../lib/site';
 
-const projects = (await getProjects()).filter(({ data }) => data.demo || data.category === 'systems');
+const projects = (await getProjects()).filter(({ data }) => data.demo || data.experiment);
 ---
 <SiteLayout title="Experiments" description="Browser experiments for Jasimraza Momin’s projects.">
   <section class="interior">
     <h1>Experiments</h1>
-    <p class="page-lede">Small browser demos for exploring the engineering behind the projects.</p>
+    <p class="page-lede">I’m working on a few interactive demos so you can explore how these systems work for yourself.</p>
     <ul class="experiment-list">
       {projects.map(({ data, id }) => (
         <li>
           <div>
             <h2>{data.title}</h2>
-            <p>{data.summary}</p>
+            {!data.demo && <span class="project-status">Planned demo</span>}
+            <p>{data.experiment ?? data.summary}</p>
           </div>
           {data.demo
             ? <a class="text-link" href={withBase(data.demo.path)}><span class="link-label">{data.demo.label}</span><span aria-hidden="true">→</span></a>
